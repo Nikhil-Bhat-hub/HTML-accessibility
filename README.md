@@ -1,18 +1,17 @@
-# AccessCheck – HTML Accessibility Quick Audit
-AccessCheck is a simple web-based prototype built with Python, Flask, and BeautifulSoup. It scans one or more HTML files and reports common accessibility issues.
+AccessCheck – HTML Accessibility Quick Audit
+AccessCheck is a web-based prototype that scans one or more HTML pages for common accessibility issues. It is built with Python, Flask, BeautifulSoup, HTML, CSS, and JavaScript.
+
+The application reports findings page by page, calculates accessibility scores, and creates a downloadable CSV report.
 Features
-- Upload one or more .html or .htm files.
-- Detect images that are missing an alt attribute.
-- Identify empty or unnamed links.
+- Upload one or multiple .html or .htm files.
+- Detect images that do not have an alt attribute.
+- Detect empty or unnamed links.
 - Detect missing or blank page titles.
 - Warn about nested anchor (<a>) elements.
-- Flag empty alt="" text as an informational finding. Empty alt text can be appropriate for decorative images.
-- View findings for each page in a dashboard.
-- See page-wise and overall accessibility scores.
-- Download the audit results as a CSV report.
-- View the HTML element and source line when available.
-Note: This is a quick-audit prototype, not a complete WCAG conformance checker. BeautifulSoup can repair malformed HTML while parsing it, so exact source locations may not always be available.
-
+- Report empty alt="" values as informational findings because they may be appropriate for decorative images.
+- Display the detected issues and HTML element snippets in a dashboard.
+- Show page-wise and overall accessibility scores.
+- Download the audit results as a CSV file.
 Project Structure
 AccessCheck/
 ├── app.py
@@ -35,85 +34,108 @@ AccessCheck/
 └── README.md
 Requirements
 - Python 3.9 or later
-- pip (Python package installer)
-- A web browser
-Installation and Setup (Windows / VS Code)
-1. Open the project
-Extract the project folder and open the AccessCheck folder in Visual Studio Code.
-2. Create a virtual environment
-Open the VS Code terminal and run:
-python -m venv venv
-3. Activate the virtual environment
-For Windows Command Prompt or PowerShell:
-venv\Scripts\activate
-If PowerShell blocks script activation, use Command Prompt in VS Code, or run:
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\venv\Scripts\Activate.ps1
-4. Install dependencies
-python -m pip install -r requirements.txt
-5. Start the application
-python app.py
-6. Open the dashboard
-Open this address in your browser:
-http://127.0.0.1:5000
-If the python command is not recognized on Windows, try py instead:
+- pip
+- Visual Studio Code or another Python editor
+- A modern web browser
+Installation and Setup (Windows)
+1. Download or extract the AccessCheck project.
+2. Open the AccessCheck folder in Visual Studio Code.
+3. Open the integrated terminal.
+4. Create a virtual environment:
+   python -m venv venv
+5. Activate the environment:
+   venv\Scripts\activate
+6. Install the required packages:
+   python -m pip install -r requirements.txt
+7. Start the Flask application:
+   python app.py
+8. Open the following address in your browser:
+   http://127.0.0.1:5000
+If the python command is not recognized
+Try the Windows Python launcher:
 py -m venv venv
 venv\Scripts\activate
 py -m pip install -r requirements.txt
 py app.py
-How to Use AccessCheck
-1. Open the AccessCheck dashboard.
+PowerShell activation note
+If PowerShell prevents virtual-environment activation, use Command Prompt in the VS Code terminal, or run this in PowerShell for the current terminal session:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\venv\Scripts\Activate.ps1
+How to Use
+1. Start the application and open http://127.0.0.1:5000.
 2. Click Choose HTML files.
-3. Browse to the sample_html folder, or select your own HTML files.
+3. Browse to the sample_html folder or select your own HTML files.
 4. Select one or more .html or .htm files.
 5. Click Scan my pages.
 6. Review the overall score and page-by-page findings.
-7. Expand a page to view issue details, including the element and line number when available.
-8. Click Download CSV report to save the results.
-Included Sample Files
-The sample_html folder contains three example pages:
-- page1.html – demonstrates missing image alt text, an empty link, and a missing page title.
-- page2.html – demonstrates an empty link and an image with empty alt text.
-- page3.html – demonstrates a page with descriptive image alt text, named links, and a page title.
-Use these files to test the scanner before uploading your own pages.
-Scoring Rule
-The assignment description does not specify a numerical scoring formula. This prototype therefore uses an example equal-weight scoring rule:
+7. Expand a page result to inspect issue descriptions, source line information when available, and the related HTML element.
+8. Click Download CSV report to export the audit results.
+Included Sample HTML Files
+The sample_html folder contains three pages for testing:
+File	Example content
+page1.html	Missing image alt attribute, empty link, and missing page title
+page2.html	An image with empty alt text and an empty link
+page3.html	A page with a title, descriptive image alt text, and named links
+
+
+These files let you test the application before scanning your own HTML pages.
+Accessibility Checks
+Check	What AccessCheck reports
+Missing image alt	An <img> element without an alt attribute
+Empty or unnamed link	An anchor with a blank/missing href or no accessible name
+Missing page title	A missing <title> element or a blank title
+Nested links	An anchor element nested inside another anchor
+Empty alt text	An image with alt="", reported as informational
+
+
+Important: Empty alt text is not always an accessibility error. It is commonly used for decorative images so screen readers can ignore them. A person should check whether the image is decorative or conveys meaningful information.
+Scoring Method
+The current prototype uses an example equal-weight scoring rule:
 Score = (Passed checks / Total checks) × 100
-Each image, link, and page title is treated as one check.
-- An image without an alt attribute fails its check.
-- An empty or unnamed link fails its check.
-- A missing or blank page title fails its check.
-- An empty alt="" value is informational and does not reduce the score because it may correctly identify a decorative image.
-- Nested links are reported as warnings and do not reduce the score.
-If your hackathon or instructor provides a different scoring formula, update scoring.py to match it.
+Each image, link, and page title is counted as one check.
+- An image missing its alt attribute fails one check.
+- An empty or unnamed link fails one check.
+- A missing or blank page title fails one check.
+- Empty alt="" is informational and does not reduce the score.
+- Nested links are warnings and do not reduce the score.
+The assignment description does not provide a specific numerical scoring formula. If your instructor or hackathon organizer supplies one, update scoring.py to use that exact rule.
 Technologies Used
-Technology	Purpose
-Python	Main programming language
-Flask	Web application and routing
+Technology	Role
+Python	Application logic
+Flask	Web server, routing, and file uploads
 BeautifulSoup4	HTML parsing and element detection
-HTML	Dashboard page structure
-CSS	Dashboard styling
-JavaScript	File selection and basic form interaction
-CSV	Exporting audit results
+HTML	Dashboard structure
+CSS	Dashboard appearance and layout
+JavaScript	File-selection display and form interaction
+CSV	Exporting scan results
 
 
 Limitations
-- The scanner checks a small set of common HTML accessibility issues only.
-- It does not perform a complete WCAG audit.
-- It does not evaluate whether alt text is meaningful or accurate.
-- Empty alt text is not automatically an error; context determines whether it is appropriate.
-- Source line numbers may be unavailable for some parsed elements.
-- The Flask development server is intended for local demonstration and testing, not public production deployment.
+- This is a basic quick-audit prototype, not a complete WCAG conformance checker.
+- It checks only the accessibility conditions listed above.
+- It cannot determine automatically whether alternative text is meaningful or accurate.
+- Empty alt text needs context to decide whether it is appropriate.
+- BeautifulSoup may repair malformed HTML during parsing, and exact source line information may not always be available.
+- The local Flask development server is intended for demonstration and testing, not production deployment.
 Future Enhancements
-- Add more WCAG-related checks.
-- Provide suggested fixes for detected issues.
-- Generate downloadable PDF reports.
-- Add report history and comparison between scans.
+- Add more WCAG-related accessibility checks.
+- Suggest possible fixes for detected issues.
+- Generate PDF reports.
+- Store and compare previous audit results.
 - Improve malformed HTML and nested-link diagnostics.
-Team / Project
-Project Name: AccessCheck – HTML Accessibility Quick Audit
-Project Type: Hackathon Prototype
-Backend: Python + Flask
-HTML Parser: BeautifulSoup4
+- Add more detailed accessibility guidance for each finding.
+References
+- Python Documentation
+- Flask Documentation
+- BeautifulSoup Documentation
+- MDN HTML Documentation
+- W3C Web Accessibility Initiative
+- Web Content Accessibility Guidelines (WCAG)
+Project Information
+- Project: AccessCheck – HTML Accessibility Quick Audit
+- Project type: Hackathon prototype
+- Backend: Python and Flask
+- HTML parser: BeautifulSoup4
+- Frontend: HTML, CSS, and JavaScript
 
 
