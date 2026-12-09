@@ -26,7 +26,7 @@
           {% for issue in page.issues %}
             <li class="issue">
               <strong>{{ issue.type }} ({{ issue.severity }})</strong>
-              <p>{{ issue.message }}</p>
+              <p>{{ issue.message }}</p>{% if issue.rule_id %}<p>Rule: {{ issue.rule_id }} · Suggested fix: {{ issue.fix_suggestion }}</p>{% endif %}
               <p>Penalty: {{ issue.penalty if issue.penalty is defined else "Not applicable" }} points</p>
               {% if issue.css_path %}<p>CSS path: <code>{{ issue.css_path }}</code></p>{% endif %}
               {% if issue.line %}<p>Line: {{ issue.line }}</p>{% endif %}
