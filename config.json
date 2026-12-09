@@ -4,6 +4,11 @@
     "Missing image alt": 2,
     "Invalid empty alt": 2,
     "Empty or unnamed link": 3,
-    "Nested link": 1
+    "Nested link": 1,
+    "Heading hierarchy": 2,
+    "Missing form label": 3,
+    "Landmark issue": 2,
+    "Language issue": 2,
+    "Low colour contrast": 3
   }
 }
