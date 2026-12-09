@@ -4,35 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AccessCheck - Audit Results</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }
-    .summary { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }
-    details { border-bottom: 1px solid #ddd; padding: 1rem 0; }
-    summary { cursor: pointer; font-weight: 600; }
-    .issue { margin: .75rem 0; padding: .75rem; background: #f5f5f5; border-radius: 5px; overflow-wrap: anywhere; }
-    code { overflow-wrap: anywhere; }
-    nav { margin: 1rem 0; display: flex; gap: 1.5rem; flex-wrap: wrap; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+<header><div><a class="action secondary" href="{{ url_for('index') }}">AccessCheck</a><span>HTML accessibility quick audit</span></div></header>
   <main>
-    <h1>Accessibility audit results</h1>
+    <div class="eyebrow">Audit complete</div><h1>Accessibility audit results</h1><p class="muted">Review your weighted scores and locate each issue in your HTML.</p>
     <nav aria-label="Report actions">
       <a href="{{ url_for('index') }}">Scan more files</a>
-      <a href="{{ url_for('download_report') }}">Download CSV report</a>
+      <a class="action" href="{{ url_for('download_report') }}">Download CSV report</a>
     </nav>
     <section class="summary" aria-label="Scan summary">
-      <p><strong>Overall score:</strong> {{ overall_score }}%</p>
-      <p><strong>Pages scanned:</strong> {{ total_pages }} | <strong>Issues:</strong> {{ total_issues }}</p>
-      <p><strong>Images:</strong> {{ total_images }} | <strong>Links:</strong> {{ total_links }}</p>
-    </section>
+      <div class="metric"><span>Overall score</span><strong>{{ overall_score }}%</strong><div class="scorebar" aria-hidden="true"><span style="width:{{ overall_score }}%"></span></div></div><div class="metric"><span>Pages scanned</span><strong>{{ total_pages }}</strong></div><div class="metric"><span>Issues found</span><strong>{{ total_issues }}</strong></div><div class="metric"><span>Images checked</span><strong>{{ total_images }}</strong></div><div class="metric"><span>Links checked</span><strong>{{ total_links }}</strong></div></section>
     <h2>Pages</h2>
     {% for page in results %}
-      <details>
+      <details open>
         <summary>{{ page.filename }} — {{ page.score }}% ({{ page.issues|length }} findings)</summary>
         <p><strong>Page title:</strong> {{ page.title }}</p>
         {% if page.issues %}
-          <ul>
+          <ul class="issues">
           {% for issue in page.issues %}
             <li class="issue">
               <strong>{{ issue.type }} ({{ issue.severity }})</strong>
