@@ -1,146 +1,108 @@
-AccessCheck – HTML Accessibility Quick Audit
-AccessCheck is a web-based prototype that scans one or more HTML pages for common accessibility issues. It is built with Python, Flask, BeautifulSoup, HTML, CSS, and JavaScript.
+# AccessCheck — HTML Accessibility Quick Audit
 
-The application reports findings page by page, calculates accessibility scores, and creates a downloadable CSV report.
-Features
-- Upload one or multiple .html or .htm files.
-- Detect images that do not have an alt attribute.
-- Detect empty or unnamed links.
-- Detect missing or blank page titles.
-- Warn about nested anchor (<a>) elements.
-- Flag empty alt text unless the image satisfies the documented decorative-image rule.
-- Display issues, CSS-style paths, penalty points and HTML snippets in the dashboard and CSV.
-- Show page-wise and overall accessibility scores.
-- Download the audit results as a CSV file.
-Project Structure
-AccessCheck/
-├── app.py
-├── scanner.py
-├── scoring.py
-├── config.json
-├── report.py
-├── sample_html/
-│   ├── page1.html
-│   ├── page2.html
-│   └── page3.html
-├── uploads/
-├── reports/
-├── templates/
-│   ├── index.html
-│   └── dashboard.html
-├── static/
-│   ├── style.css
-│   └── script.js
-├── requirements.txt
-└── README.md
-Requirements
-- Python 3.9 or later
-- pip
-- Visual Studio Code or another Python editor
-- A modern web browser
-Installation and Setup (Windows)
-1. Download or extract the AccessCheck project.
-2. Open the AccessCheck folder in Visual Studio Code.
-3. Open the integrated terminal.
-4. Create a virtual environment:
-   python -m venv venv
-5. Activate the environment:
-   venv\Scripts\activate
-6. Install the required packages:
-   python -m pip install -r requirements.txt
-7. Start the Flask application:
-   python app.py
-8. Open the following address in your browser:
-   http://127.0.0.1:5000
-If the python command is not recognized
-Try the Windows Python launcher:
-py -m venv venv
-venv\Scripts\activate
-py -m pip install -r requirements.txt
-py app.py
-PowerShell activation note
-If PowerShell prevents virtual-environment activation, use Command Prompt in the VS Code terminal, or run this in PowerShell for the current terminal session:
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\venv\Scripts\Activate.ps1
-How to Use
-1. Start the application and open http://127.0.0.1:5000.
-2. Click Choose HTML files.
-3. Browse to the sample_html folder or select your own HTML files.
-4. Select one or more .html or .htm files.
-5. Click Scan my pages.
-6. Review the overall score and page-by-page findings.
-7. Expand a page result to inspect issue descriptions, source line information when available, and the related HTML element.
-8. Click Download CSV report to export the audit results.
-Included Sample HTML Files
-The sample_html folder contains three pages for testing:
-File	Example content
-page1.html	Missing image alt attribute, empty link, and missing page title
-page2.html	An image with empty alt text and an empty link
-page3.html	A page with a title, descriptive image alt text, and named links
+A Flask and BeautifulSoup hackathon project for static HTML accessibility auditing. [Hosted demo](https://html-accessibility.onrender.com) (deployment may lag this branch).
 
+## Features by update
 
-These files let you test the application before scanning your own HTML pages.
-Accessibility Checks
-Check	What AccessCheck reports
-Missing image alt	An <img> element without an alt attribute
-Empty or unnamed link	An anchor with a blank/missing href or no accessible name
-Missing page title	A missing <title> element or a blank title
-Nested links	An anchor element nested inside another anchor
-Invalid empty alt	An image with blank alt that fails the decorative-image rule
+1. Initial prototype: multi-file HTML upload, image alt, link, nested anchor and title checks, dashboard and CSV.
+2. Weighted scoring: configurable deductions, decorative-image rule and CSS-style element paths.
+3. Final update: extensible rule registry, heading hierarchy, form labels, main landmarks, document language, inline colour contrast, recursive folder auditing, JSON and standalone HTML reports, and safe auto-fix previews.
 
+## Installation
 
-## Decorative-image rule
-An image with exactly alt="" passes only if explicitly marked with role="presentation", role="none", or aria-hidden="true", and it has no nonblank title, aria-label or aria-labelledby, no tabindex or usemap, and is not inside a link, button or label. Whitespace-only alt is flagged. This conservative heuristic cannot establish visual meaning: authors must confirm that marked images are genuinely decorative. Unmarked decorative images may require manual review.
+Requires Python 3.9+.
 
-## Weighted scoring
-Each page starts at 100. Deduct the configured weight for every finding and clamp at zero. The overall score is the rounded arithmetic mean of page scores; failed scans score zero.
-Edit config.json and restart the application to change weights.
-- Missing page title: 5
-- Missing image alt: 2
-- Invalid empty alt: 2
-- Empty or unnamed link: 3
-- Nested link: 1
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
 
-## CSS-style paths
-Each finding includes a path such as html:nth-of-type(1) > body:nth-of-type(1) > img:nth-of-type(2), based on the parsed HTML tree. A missing title reports its expected location, not an existing selector. Paths and penalties appear in the dashboard and CSV.
+Open http://127.0.0.1:5000 and upload HTML files. The dashboard and CSV include rule IDs, severity, CSS paths, penalties and suggested fixes. Set SECRET_KEY before public deployment.
 
-Technologies Used
-Technology	Role
-Python	Application logic
-Flask	Web server, routing, and file uploads
-BeautifulSoup4	HTML parsing and element detection
-HTML	Dashboard structure
-CSS	Dashboard appearance and layout
-JavaScript	File-selection display and form interaction
-CSV	Exporting scan results
+## Recursive folder audit
 
+```bash
+python folder_audit.py examples --output audit_output --lang en
+```
 
-Limitations
-- This is a basic quick-audit prototype, not a complete WCAG conformance checker.
-- It checks only the accessibility conditions listed above.
-- It cannot determine automatically whether alternative text is meaningful or accurate.
-- Empty alt text needs context to decide whether it is appropriate.
-- BeautifulSoup may repair malformed HTML during parsing, and exact source line information may not always be available.
-- The local Flask development server is intended for demonstration and testing, not production deployment.
-Future Enhancements
-- Add more WCAG-related accessibility checks.
-- Suggest possible fixes for detected issues.
-- Generate PDF reports.
-- Store and compare previous audit results.
-- Improve malformed HTML and nested-link diagnostics.
-- Add more detailed accessibility guidance for each finding.
-References
-- Python Documentation
-- Flask Documentation
-- BeautifulSoup Documentation
-- MDN HTML Documentation
-- W3C Web Accessibility Initiative
-- Web Content Accessibility Guidelines (WCAG)
-Project Information
-- Project: AccessCheck – HTML Accessibility Quick Audit
-- Project type: Hackathon prototype
-- Backend: Python and Flask
-- HTML parser: BeautifulSoup4
-- Frontend: HTML, CSS, and JavaScript
+Replace examples with your folder. All nested .html and .htm files are scanned; symlink files and the output directory are excluded. Output:
+- audit_output/audit.json: structured findings, scores and auto-fix previews.
+- audit_output/audit.html: self-contained offline report with embedded CSS and escaped before/after diffs.
 
+The folder workflow runs locally via CLI, not via a server-side arbitrary path input. Source files are never overwritten.
 
+## Registry and weights
+
+Each Rule has rule_id, severity, selector, fix_suggestion, name and a check callback yielding element/message pairs. Add a module under rules/ and import it in rules/__init__.py. Configure weights by rule name in config.json and restart.
+
+| ID | Check | Severity | Deduction |
+|---|---|---|---:|
+| TITLE001 | Missing/blank title | error | 5 |
+| ALT001 | Missing alt | error | 2 |
+| ALT002 | Invalid empty alt | error | 2 |
+| LINK001 | Empty/unnamed link | error | 3 |
+| LINK002 | Nested link | warning | 1 |
+| HEAD001 | Skipped heading levels | warning | 2 |
+| FORM001 | Missing form label | error | 3 |
+| LAND001 | Missing/multiple main landmarks | warning | 2 |
+| LANG001 | Missing/malformed document lang | error | 2 |
+| COLOR001 | Low inline contrast | warning | 3 |
+
+Score = max(0, 100 - sum of finding weights). Overall score is the rounded mean of page scores; failed scans score zero. Paths use nth-of-type segments; missing elements show expected locations.
+
+### Decorative images
+Exactly empty alt is accepted only for images explicitly marked role=presentation, role=none or aria-hidden=true, without nonblank title/aria-label/aria-labelledby, tabindex, usemap or link/button/label ancestry. Authors must confirm actual decorative meaning.
+
+### New checks
+Heading levels should not jump upwards by more than one. Form labels support unique for/id, valid aria-labelledby references, aria-label and wrapping labels. Main landmark check flags missing or multiple main elements/roles. Language check uses a simplified language-tag syntax heuristic, not a full BCP 47 validator.
+
+### WCAG contrast
+Convert sRGB channels to linear values: c/12.92 if c <= 0.04045, otherwise ((c+0.055)/1.055)^2.4. Relative luminance L = 0.2126R + 0.7152G + 0.0722B. Contrast = (Llighter + 0.05)/(Ldarker + 0.05). The checker uses the conservative normal-text threshold 4.5:1 for explicit inline foreground/background pairs, supporting hex, integer rgb() and selected named colours. It does not calculate inherited styles, alpha, gradients, external CSS or large-text exceptions.
+
+## Auto-fix demonstration
+
+The preview adds missing alt="" only to explicitly decorative images and adds a missing document lang only when the user supplies the actual language via --lang. No informative alt or language is guessed. The HTML report shows a unified diff, and JSON includes before and after text. Example:
+
+```diff
+-<html>
++<html lang="en">
+-<img src="decoration.png" role="presentation">
++<img alt="" role="presentation" src="decoration.png"/>
+```
+
+BeautifulSoup serialization may also normalize markup; review the diff before applying it.
+
+## Module layout
+
+| File | Responsibility |
+|---|---|
+| app.py | Flask routes and uploads |
+| scanner.py | Run registered rules and build findings |
+| rule_registry.py | Rule interface and registration |
+| rules/basic.py | Original title, alt and link checks |
+| rules/headings.py | Heading hierarchy |
+| rules/forms.py | Label association |
+| rules/landmarks.py | Main landmark |
+| rules/language.py | Document language |
+| rules/contrast.py | WCAG luminance and contrast |
+| config.json / scoring.py | Weighted scoring |
+| folder_audit.py | Recursive CLI |
+| auto_fix.py | Non-destructive fix preview |
+| report.py / report_exports.py | CSV, JSON and standalone HTML |
+| templates/ / static/ | Responsive web UI |
+| examples/before.html | Final update demonstration |
+| test_audit.py / test_final_audit.py | Regression tests |
+
+Original page1.html, page2.html and page3.html remain available for testing.
+
+## Tests
+
+```bash
+python -m unittest -v
+```
+
+## Limitations
+
+Static quick audit, not WCAG certification. Browser rendering, dynamic DOM, actual image meaning, full accessible-name computation and complete CSS cascade require manual or browser-based testing. The existing Flask upload/report workflow is intended for a demo, not confidential multi-user production use.
+
+Reference: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
