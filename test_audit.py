@@ -10,17 +10,17 @@ from report import save_csv_report
 
 class AuditTests(unittest.TestCase):
     def test_weighted_score(self):
-        page = scan_html('<html><body><img src="x"><a href=""></a></body></html>')
+        page = scan_html('<html lang="en"><body><main><img src="x"><a href=""></a></main></body></html>')
         self.assertEqual(calculate_score(page), 90)
-        self.assertEqual(overall_score([page, scan_html('<title>OK</title>')]), 95)
+        self.assertEqual(overall_score([page, scan_html('<html lang="en"><title>OK</title><main></main></html>')]), 95)
 
     def test_decorative_rule(self):
-        page = scan_html('<title>OK</title><img alt="" role="presentation"><img alt=""><img alt=" " role="none"><button><img alt="" aria-hidden="true"></button>')
+        page = scan_html('<html lang="en"><title>OK</title><main><img alt="" role="presentation"><img alt=""><img alt=" " role="none"><button><img alt="" aria-hidden="true"></button></main></html>')
         self.assertEqual([i["type"] for i in page["issues"]], ["Invalid empty alt"] * 3)
         self.assertEqual(calculate_score(page), 94)
 
     def test_paths_and_csv(self):
-        html = '<html><head><title>OK</title></head><body><img alt="OK"><img><a href="x">Outer<a href="y">Inner</a></a></body></html>'
+        html = '<html lang="en"><head><title>OK</title></head><body><main><img alt="OK"><img><a href="x">Outer<a href="y">Inner</a></a></main></body></html>'
         page = scan_html(html)
         page["score"] = calculate_score(page)
         soup = BeautifulSoup(html, "html.parser")
