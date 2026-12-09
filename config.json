@@ -1,0 +1,9 @@
+{
+  "weights": {
+    "Missing page title": 5,
+    "Missing image alt": 2,
+    "Invalid empty alt": 2,
+    "Empty or unnamed link": 3,
+    "Nested link": 1
+  }
+}

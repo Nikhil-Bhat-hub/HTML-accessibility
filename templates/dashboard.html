@@ -37,6 +37,8 @@
             <li class="issue">
               <strong>{{ issue.type }} ({{ issue.severity }})</strong>
               <p>{{ issue.message }}</p>
+              <p>Penalty: {{ issue.penalty if issue.penalty is defined else "Not applicable" }} points</p>
+              {% if issue.css_path %}<p>CSS path: <code>{{ issue.css_path }}</code></p>{% endif %}
               {% if issue.line %}<p>Line: {{ issue.line }}</p>{% endif %}
               {% if issue.element %}<code>{{ issue.element }}</code>{% endif %}
             </li>
