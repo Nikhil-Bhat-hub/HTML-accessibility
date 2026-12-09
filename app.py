@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, flash, send_file
 from werkzeug.utils import secure_filename
@@ -16,7 +17,7 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "change-this-key-before-deployment"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-secret-key")
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
 
 
