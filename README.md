@@ -8,8 +8,8 @@ Features
 - Detect empty or unnamed links.
 - Detect missing or blank page titles.
 - Warn about nested anchor (<a>) elements.
-- Report empty alt="" values as informational findings because they may be appropriate for decorative images.
-- Display the detected issues and HTML element snippets in a dashboard.
+- Flag empty alt text unless the image satisfies the documented decorative-image rule.
+- Display issues, CSS-style paths, penalty points and HTML snippets in the dashboard and CSV.
 - Show page-wise and overall accessibility scores.
 - Download the audit results as a CSV file.
 Project Structure
@@ -17,6 +17,7 @@ AccessCheck/
 ├── app.py
 ├── scanner.py
 ├── scoring.py
+├── config.json
 ├── report.py
 ├── sample_html/
 │   ├── page1.html
@@ -85,20 +86,24 @@ Missing image alt	An <img> element without an alt attribute
 Empty or unnamed link	An anchor with a blank/missing href or no accessible name
 Missing page title	A missing <title> element or a blank title
 Nested links	An anchor element nested inside another anchor
-Empty alt text	An image with alt="", reported as informational
+Invalid empty alt	An image with blank alt that fails the decorative-image rule
 
 
-Important: Empty alt text is not always an accessibility error. It is commonly used for decorative images so screen readers can ignore them. A person should check whether the image is decorative or conveys meaningful information.
-Scoring Method
-The current prototype uses an example equal-weight scoring rule:
-Score = (Passed checks / Total checks) × 100
-Each image, link, and page title is counted as one check.
-- An image missing its alt attribute fails one check.
-- An empty or unnamed link fails one check.
-- A missing or blank page title fails one check.
-- Empty alt="" is informational and does not reduce the score.
-- Nested links are warnings and do not reduce the score.
-The assignment description does not provide a specific numerical scoring formula. If your instructor or hackathon organizer supplies one, update scoring.py to use that exact rule.
+## Decorative-image rule
+An image with exactly alt="" passes only if explicitly marked with role="presentation", role="none", or aria-hidden="true", and it has no nonblank title, aria-label or aria-labelledby, no tabindex or usemap, and is not inside a link, button or label. Whitespace-only alt is flagged. This conservative heuristic cannot establish visual meaning: authors must confirm that marked images are genuinely decorative. Unmarked decorative images may require manual review.
+
+## Weighted scoring
+Each page starts at 100. Deduct the configured weight for every finding and clamp at zero. The overall score is the rounded arithmetic mean of page scores; failed scans score zero.
+Edit config.json and restart the application to change weights.
+- Missing page title: 5
+- Missing image alt: 2
+- Invalid empty alt: 2
+- Empty or unnamed link: 3
+- Nested link: 1
+
+## CSS-style paths
+Each finding includes a path such as html:nth-of-type(1) > body:nth-of-type(1) > img:nth-of-type(2), based on the parsed HTML tree. A missing title reports its expected location, not an existing selector. Paths and penalties appear in the dashboard and CSV.
+
 Technologies Used
 Technology	Role
 Python	Application logic
