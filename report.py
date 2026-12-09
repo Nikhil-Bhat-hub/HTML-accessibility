@@ -6,7 +6,7 @@ def save_csv_report(results, output_path):
         writer = csv.writer(csvfile)
         writer.writerow([
             "Page", "Page title", "Page score", "Issue",
-            "Severity", "Details", "Line", "HTML element"
+            "Severity", "Details", "Line", "HTML element", "CSS path", "Penalty points"
         ])
 
         for page in results:
@@ -15,7 +15,7 @@ def save_csv_report(results, output_path):
                     page.get("filename", ""),
                     page.get("title", ""),
                     page.get("score", 100),
-                    "No issues found", "success", "", "", ""
+                    "No issues found", "success", "", "", "", "", 0
                 ])
                 continue
 
@@ -28,5 +28,7 @@ def save_csv_report(results, output_path):
                     issue.get("severity", ""),
                     issue.get("message", ""),
                     issue.get("line") or "Not available",
-                    issue.get("element", "")
+                    issue.get("element", ""),
+                    issue.get("css_path", "Not applicable"),
+                    issue.get("penalty", "")
                 ])
