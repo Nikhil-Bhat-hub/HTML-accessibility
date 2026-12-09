@@ -4,17 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AccessCheck - HTML Accessibility Audit</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }
-    .panel { border: 1px solid #ccc; border-radius: 8px; padding: 1.5rem; }
-    button { margin-top: 1rem; padding: .65rem 1.2rem; cursor: pointer; }
-    .notice { color: #a32424; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+<header><div><a href="{{ url_for('index') }}">AccessCheck</a><span>HTML accessibility quick audit</span></div></header>
   <main>
-    <h1>AccessCheck</h1>
-    <p>Upload HTML pages to check for common accessibility issues.</p>
+    <div class="eyebrow">Accessibility testing tool</div><h1>Build a more accessible web.</h1><p class="muted">Audit your HTML files, identify accessibility issues and get actionable results in seconds.</p>
     {% with messages = get_flashed_messages() %}
       {% if messages %}
         <div role="alert" class="notice">
@@ -22,14 +17,14 @@
         </div>
       {% endif %}
     {% endwith %}
-    <section class="panel" aria-labelledby="upload-heading">
-      <h2 id="upload-heading">Scan HTML files</h2>
+    <div class="layout"><section class="panel" aria-labelledby="upload-heading">
+      <h2 id="upload-heading">Start a new audit</h2><p class="muted">Upload one or more HTML documents.</p>
       <form action="{{ url_for('scan') }}" method="post" enctype="multipart/form-data">
-        <label for="html_files">Choose HTML files (.html or .htm)</label>
-        <input id="html_files" name="html_files" type="file" accept=".html,.htm,text/html" multiple required>
-        <div><button type="submit">Scan my pages</button></div>
+        <div class="upload"><label for="html_files">Choose HTML files (.html or .htm)</label>
+        <input id="html_files" name="html_files" type="file" accept=".html,.htm,text/html" multiple required><p class="muted">HTML or HTM · Up to 10 MB per request</p></div>
+        <div><button type="submit">Run accessibility audit</button></div>
       </form>
-    </section>
+    </section><aside class="panel"><h2>What we check</h2><p class="muted">Checks and proposed weighted deductions</p><ul class="checks"><li>Missing page title <strong>5 pts</strong></li><li>Missing image alt <strong>2 pts</strong></li><li>Invalid empty alt <strong>2 pts</strong></li><li>Empty or unnamed link <strong>3 pts</strong></li><li>Nested link <strong>1 pt</strong></li></ul><p class="muted">Downloadable CSV reports. Weighted scoring and CSS paths are included in the pending audit update.</p></aside></div><footer>AccessCheck · Automated quick audit, not a full WCAG compliance assessment.</footer>
   </main>
 </body>
 </html>
