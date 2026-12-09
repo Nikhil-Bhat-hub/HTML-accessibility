@@ -63,6 +63,7 @@ def scan_html(html, filename="uploaded.html"):
                 "severity": "error",
                 "message": "Provide meaningful alt text, or explicitly mark a genuinely decorative image with role=presentation, role=none or aria-hidden=true and alt=\"\".",
                 "line": _line(image),
+                "css_path": _css_path(image),
                 "element": _snippet(image)
             })
 
