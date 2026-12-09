@@ -1,23 +1,5 @@
-from html.parser import HTMLParser
 from bs4 import BeautifulSoup
-
-
-class NestedAnchorDetector(HTMLParser):
-    """Detect nested <a> start tags in the original source."""
-    def __init__(self):
-        super().__init__()
-        self.anchor_depth = 0
-        self.nested_lines = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() == "a":
-            if self.anchor_depth > 0:
-                self.nested_lines.append(self.getpos()[0])
-            self.anchor_depth += 1
-
-    def handle_endtag(self, tag):
-        if tag.lower() == "a" and self.anchor_depth > 0:
-            self.anchor_depth -= 1
+from scoring import issue_penalty
 
 
 def _line(element):
@@ -26,6 +8,24 @@ def _line(element):
 
 def _snippet(element):
     return str(element).replace("\n", " ")[:240]
+
+
+def _css_path(element):
+    parts = []
+    while element is not None and element.name != "[document]":
+        index = 1 + len(element.find_previous_siblings(element.name))
+        parts.append(f"{element.name}:nth-of-type({index})")
+        element = element.parent
+    return " > ".join(reversed(parts))
+
+
+def _is_decorative(image):
+    # Conservative explicit-marker rule; visual meaning still needs human review.
+    role = image.get("role", "").strip().lower()
+    marked = role in {"presentation", "none"} or image.get("aria-hidden", "").lower() == "true"
+    named = any(image.get(attr, "").strip() for attr in ("aria-label", "aria-labelledby", "title"))
+    interactive = image.find_parent(["a", "button", "label"]) is not None
+    return marked and not named and not interactive and not image.has_attr("tabindex") and not image.has_attr("usemap")
 
 
 def _has_accessible_name(anchor):
@@ -54,13 +54,14 @@ def scan_html(html, filename="uploaded.html"):
                 "severity": "error",
                 "message": "This image has no alt attribute. Add meaningful alternative text, or alt=\"\" if it is decorative.",
                 "line": _line(image),
+                "css_path": _css_path(image),
                 "element": _snippet(image)
             })
-        elif not image.get("alt", "").strip():
+        elif not image.get("alt", "").strip() and not (image.get("alt") == "" and _is_decorative(image)):
             issues.append({
-                "type": "Empty alt text",
-                "severity": "info",
-                "message": "Empty alt text can be correct for decorative images. Confirm that this image does not convey important information.",
+                "type": "Invalid empty alt",
+                "severity": "error",
+                "message": "Provide meaningful alt text, or explicitly mark a genuinely decorative image with role=presentation, role=none or aria-hidden=true and alt=\"\".",
                 "line": _line(image),
                 "element": _snippet(image)
             })
@@ -80,22 +81,20 @@ def scan_html(html, filename="uploaded.html"):
                 "severity": "error",
                 "message": "Link has " + " and ".join(reasons) + ". Add a valid destination and meaningful link text or accessible name.",
                 "line": _line(anchor),
+                "css_path": _css_path(anchor),
                 "element": _snippet(anchor)
             })
 
-    detector = NestedAnchorDetector()
-    try:
-        detector.feed(html or "")
-    except Exception:
-        pass
-    for line in detector.nested_lines:
-        issues.append({
-            "type": "Nested link",
-            "severity": "warning",
-            "message": "An anchor was opened inside another anchor. Nested links are invalid HTML; restructure the interactive elements.",
-            "line": line,
-            "element": "Nested <a> element (see source line)"
-        })
+    for anchor in links:
+        if anchor.find_parent("a") is not None:
+            issues.append({
+                "type": "Nested link",
+                "severity": "warning",
+                "message": "An anchor was opened inside another anchor. Nested links are invalid HTML; restructure the interactive elements.",
+                "line": _line(anchor),
+                "css_path": _css_path(anchor),
+                "element": _snippet(anchor)
+            })
 
     title = soup.find("title")
     if title is None or not title.get_text(strip=True):
@@ -104,8 +103,12 @@ def scan_html(html, filename="uploaded.html"):
             "severity": "error",
             "message": "The page has no title element or its title is blank. Add a descriptive <title> inside <head>.",
             "line": _line(title) if title else None,
+            "css_path": _css_path(title) if title else "html > head > title (expected; missing)",
             "element": _snippet(title) if title else "<title> element not found"
         })
+
+    for issue in issues:
+        issue["penalty"] = issue_penalty(issue)
 
     return {
         "filename": filename,
